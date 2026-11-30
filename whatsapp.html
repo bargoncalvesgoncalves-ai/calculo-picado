@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp - Gonçalves Controle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topo">
+    <h1>Gonçalves Controle</h1>
+    <p>Conexão do WhatsApp</p>
+  </header>
+
+  <main class="container">
+    <h2>WhatsApp central</h2>
+
+    <div class="loja-item">
+      <div>
+        <strong>Conexão do WhatsApp</strong>
+        <p id="status">Aguardando conexão com o servidor</p>
+      </div>
+      <span id="indicador">Desconectado</span>
+    </div>
+
+    <button type="button" id="btnConectar">
+      Preparar conexão
+    </button>
+
+    <div id="areaQr" style="margin-top: 20px;">
+      <p>
+        O QR Code verdadeiro aparecerá aqui quando o servidor
+        de integração do WhatsApp estiver instalado e conectado.
+      </p>
+    </div>
+
+    <h2>Grupos das lojas</h2>
+
+    <form id="formGrupo">
+      <label for="loja">Selecione a loja</label>
+      <select id="loja" required>
+        <option value="">Selecione uma loja</option>
+      </select>
+
+      <label for="nomeGrupo">Nome do grupo no WhatsApp</label>
+      <input
+        id="nomeGrupo"
+        type="text"
+        placeholder="Ex: Retiradas Loja Centro"
+        required
+      >
+
+      <label for="idGrupo">Identificador do grupo</label>
+      <input
+        id="idGrupo"
+        type="text"
+        placeholder="Será preenchido pela integração"
+      >
+
+      <button type="submit">Salvar grupo</button>
+    </form>
+
+    <h2>Grupos cadastrados</h2>
+    <div id="listaGrupos"></div>
+
+    <a href="index.html">Voltar ao painel</a>
+  </main>
+
+  <script>
+    const CHAVE_GRUPOS = "goncalves_grupos";
+
+    function ler(chave) {
+      return JSON.parse(localStorage.getItem(chave) || "[]");
+    }
+
+    function carregarLojas() {
+      const seletor = document.getElementById("loja");
+
+      ler("goncalves_lojas").forEach(loja => {
+        const opcao = document.createElement("option");
+        opcao.value = loja.id;
+        opcao.textContent = loja.nome;
+        seletor.appendChild(opcao);
+      });
+    }
+
+    function mostrarGrupos() {
+      const lista = document.getElementById("listaGrupos");
+      const grupos = ler(CHAVE_GRUPOS);
+
+      lista.innerHTML = "";
+
+      grupos.forEach((grupo, indice) => {
+        const item = document.createElement("div");
+        item.className = "loja-item";
+
+        const informacoes = document.createElement("div");
+        const nome = document.createElement("strong");
+        const detalhes = document.createElement("p");
+
+        nome.textContent = grupo.lojaNome;
+        detalhes.textContent =
+          grupo.nomeGrupo + " | " + (grupo.idGrupo || "ID aguardando integração");
+
+        informacoes.append(nome, detalhes);
+
+        const excluir = document.createElement("button");
+        excluir.type = "button";
+        excluir.textContent = "Excluir";
+
+        excluir.addEventListener("click", () => {
+          if (!confirm("Deseja excluir este grupo?")) return;
+
+          const atualizados = ler(CHAVE_GRUPOS);
+          atualizados.splice(indice, 1);
+          localStorage.setItem(CHAVE_GRUPOS, JSON.stringify(atualizados));
+          mostrarGrupos();
+        });
+
+        item.append(informacoes, excluir);
+        lista.appendChild(item);
+      });
+    }
+
+    document.getElementById("formGrupo").addEventListener("submit", evento => {
+      evento.preventDefault();
+
+      const lojaId = Number(document.getElementById("loja").value);
+      const nomeGrupo = document.getElementById("nomeGrupo").value.trim();
+      const idGrupo = document.getElementById("idGrupo").value.trim();
+
+      const loja = ler("goncalves_lojas").find(item => item.id === lojaId);
+
+      if (!loja || !nomeGrupo) {
+        alert("Selecione uma loja e informe o grupo.");
+        return;
+      }
+
+      const grupos = ler(CHAVE_GRUPOS);
+
+      grupos.push({
+        id: Date.now(),
+        lojaId,
+        lojaNome: loja.nome,
+        nomeGrupo,
+        idGrupo
+      });
+
+      localStorage.setItem(CHAVE_GRUPOS, JSON.stringify(grupos));
+
+      evento.target.reset();
+      mostrarGrupos();
+      alert("Grupo cadastrado!");
+    });
+
+    document.getElementById("btnConectar").addEventListener("click", () => {
+      document.getElementById("status").textContent =
+        "Aguardando instalação do servidor de WhatsApp.";
+
+      document.getElementById("indicador").textContent =
+        "Não conectado";
+
+      document.getElementById("areaQr").textContent =
+        "Ainda não é possível gerar o QR Code. Primeiro precisamos instalar o serviço de integração no servidor.";
+    });
+
+    carregarLojas();
+    mostrarGrupos();
+  </script>
+
+</body>
+</html>
