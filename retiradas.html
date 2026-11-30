@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retiradas - Gonçalves Controle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topo">
+    <h1>Gonçalves Controle</h1>
+    <p>Controle de retiradas</p>
+  </header>
+
+  <main class="container">
+    <h2>Registrar retirada</h2>
+
+    <form id="formRetirada">
+      <label for="loja">Loja</label>
+      <select id="loja" required>
+        <option value="">Selecione uma loja</option>
+      </select>
+
+      <label for="produto">Cigarro</label>
+      <select id="produto" required>
+        <option value="">Selecione um cigarro</option>
+      </select>
+
+      <label for="quantidade">Quantidade de maços</label>
+      <input
+        id="quantidade"
+        type="number"
+        min="1"
+        step="1"
+        placeholder="Ex: 5"
+        required
+      >
+
+      <label for="observacao">Observação</label>
+      <input
+        id="observacao"
+        type="text"
+        placeholder="Opcional"
+      >
+
+      <button type="submit">Registrar retirada</button>
+    </form>
+
+    <h2>Histórico de retiradas</h2>
+    <div id="listaRetiradas"></div>
+
+    <a href="index.html">Voltar ao painel</a>
+  </main>
+
+  <script>
+    const CHAVE_RETIRADAS = "goncalves_retiradas";
+
+    function ler(chave) {
+      return JSON.parse(localStorage.getItem(chave) || "[]");
+    }
+
+    function carregarOpcoes() {
+      const lojas = ler("goncalves_lojas");
+      const produtos = ler("goncalves_produtos");
+
+      const seletorLoja = document.getElementById("loja");
+      const seletorProduto = document.getElementById("produto");
+
+      lojas.forEach(loja => {
+        const opcao = document.createElement("option");
+        opcao.value = loja.id;
+        opcao.textContent = loja.nome;
+        seletorLoja.appendChild(opcao);
+      });
+
+      produtos.forEach(produto => {
+        const opcao = document.createElement("option");
+        opcao.value = produto.id;
+        opcao.textContent = produto.marca + " - " + produto.tipo;
+        seletorProduto.appendChild(opcao);
+      });
+    }
+
+    function mostrarRetiradas() {
+      const lista = document.getElementById("listaRetiradas");
+      const retiradas = ler(CHAVE_RETIRADAS);
+
+      lista.innerHTML = "";
+
+      retiradas.slice().reverse().forEach(retirada => {
+        const item = document.createElement("div");
+        item.className = "loja-item";
+
+        const informacoes = document.createElement("div");
+        const titulo = document.createElement("strong");
+        const detalhes = document.createElement("p");
+
+        titulo.textContent = retirada.lojaNome + " — " + retirada.produtoNome;
+        detalhes.textContent =
+          retirada.quantidade + " maços | " +
+          retirada.data + " | " +
+          (retirada.observacao || "Sem observação");
+
+        informacoes.append(titulo, detalhes);
+        item.appendChild(informacoes);
+        lista.appendChild(item);
+      });
+    }
+
+    document.getElementById("formRetirada").addEventListener("submit", evento => {
+      evento.preventDefault();
+
+      const lojaId = Number(document.getElementById("loja").value);
+      const produtoId = Number(document.getElementById("produto").value);
+      const quantidade = Number(document.getElementById("quantidade").value);
+      const observacao = document.getElementById("observacao").value.trim();
+
+      const lojas = ler("goncalves_lojas");
+      const produtos = ler("goncalves_produtos");
+
+      const loja = lojas.find(item => item.id === lojaId);
+      const produto = produtos.find(item => item.id === produtoId);
+
+      if (!loja || !produto || !Number.isInteger(quantidade) || quantidade < 1) {
+        alert("Confira a loja, o cigarro e a quantidade.");
+        return;
+      }
+
+      const retiradas = ler(CHAVE_RETIRADAS);
+
+      retiradas.push({
+        id: Date.now(),
+        lojaId,
+        lojaNome: loja.nome,
+        produtoId,
+        produtoNome: produto.marca + " - " + produto.tipo,
+        quantidade,
+        observacao,
+        data: new Date().toLocaleString("pt-BR")
+      });
+
+      localStorage.setItem(CHAVE_RETIRADAS, JSON.stringify(retiradas));
+
+      evento.target.reset();
+      mostrarRetiradas();
+      alert("Retirada registrada!");
+    });
+
+    carregarOpcoes();
+    mostrarRetiradas();
+  </script>
+
+</body>
+</html>
