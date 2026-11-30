@@ -2,6 +2,7 @@
 {
   "name": "goncalves-whatsapp-server",
   "version": "1.0.0",
+  "type": "module",
   "description": "Servidor de conexão WhatsApp do Gonçalves Controle",
   "main": "server.js",
   "scripts": {
