@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios - Gonçalves Controle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topo">
+    <h1>Gonçalves Controle</h1>
+    <p>Relatórios de retiradas</p>
+  </header>
+
+  <main class="container">
+
+    <h2>Resumo geral</h2>
+
+    <div class="loja-item">
+      <strong>Total de lojas:</strong>
+      <span id="totalLojas">0</span>
+    </div>
+
+    <div class="loja-item">
+      <strong>Total de maços retirados:</strong>
+      <span id="totalMacos">0</span>
+    </div>
+
+    <div class="loja-item">
+      <strong>Total de registros:</strong>
+      <span id="totalRegistros">0</span>
+    </div>
+
+    <h2>Retiradas por loja</h2>
+    <div id="relatorioLojas"></div>
+
+    <h2>Retiradas por cigarro</h2>
+    <div id="relatorioProdutos"></div>
+
+    <button type="button" onclick="window.print()">
+      Imprimir relatório
+    </button>
+
+    <a href="index.html">Voltar ao painel</a>
+
+  </main>
+
+  <script>
+    function ler(chave) {
+      return JSON.parse(localStorage.getItem(chave) || "[]");
+    }
+
+    function gerarRelatorio() {
+      const lojas = ler("goncalves_lojas");
+      const produtos = ler("goncalves_produtos");
+      const retiradas = ler("goncalves_retiradas");
+
+      const totalMacos = retiradas.reduce(
+        (total, item) => total + Number(item.quantidade || 0),
+        0
+      );
+
+      document.getElementById("totalLojas").textContent = lojas.length;
+      document.getElementById("totalMacos").textContent = totalMacos;
+      document.getElementById("totalRegistros").textContent = retiradas.length;
+
+      // Relatório por loja
+      const areaLojas = document.getElementById("relatorioLojas");
+      areaLojas.innerHTML = "";
+
+      lojas.forEach(loja => {
+        const registros = retiradas.filter(
+          item => Number(item.lojaId) === Number(loja.id)
+        );
+
+        const quantidade = registros.reduce(
+          (total, item) => total + Number(item.quantidade || 0),
+          0
+        );
+
+        const card = document.createElement("div");
+        card.className = "loja-item";
+
+        const nome = document.createElement("strong");
+        nome.textContent = loja.nome;
+
+        const total = document.createElement("span");
+        total.textContent = quantidade + " maços";
+
+        card.append(nome, total);
+        areaLojas.appendChild(card);
+      });
+
+      if (lojas.length === 0) {
+        areaLojas.textContent = "Nenhuma loja cadastrada.";
+      }
+
+      // Relatório por cigarro
+      const areaProdutos = document.getElementById("relatorioProdutos");
+      areaProdutos.innerHTML = "";
+
+      produtos.forEach(produto => {
+        const registros = retiradas.filter(
+          item => Number(item.produtoId) === Number(produto.id)
+        );
+
+        const quantidade = registros.reduce(
+          (total, item) => total + Number(item.quantidade || 0),
+          0
+        );
+
+        const card = document.createElement("div");
+        card.className = "loja-item";
+
+        const nome = document.createElement("strong");
+        nome.textContent = produto.marca + " - " + produto.tipo;
+
+        const total = document.createElement("span");
+        total.textContent = quantidade + " maços";
+
+        card.append(nome, total);
+        areaProdutos.appendChild(card);
+      });
+
+      if (produtos.length === 0) {
+        areaProdutos.textContent = "Nenhum cigarro cadastrado.";
+      }
+    }
+
+    gerarRelatorio();
+  </script>
+
+</body>
+</html>
