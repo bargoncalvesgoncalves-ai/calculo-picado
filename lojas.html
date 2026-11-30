@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Lojas - Gonçalves Controle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topo">
+    <h1>Gonçalves Controle</h1>
+    <p>Cadastro de lojas</p>
+  </header>
+
+  <main class="container">
+    <h2>Cadastrar nova loja</h2>
+
+    <form id="formLoja">
+      <label for="nomeLoja">Nome da loja</label>
+      <input
+        type="text"
+        id="nomeLoja"
+        placeholder="Ex: Loja Centro"
+        required
+      >
+
+      <label for="responsavel">Responsável</label>
+      <input
+        type="text"
+        id="responsavel"
+        placeholder="Nome do responsável"
+      >
+
+      <button type="submit">Cadastrar loja</button>
+    </form>
+
+    <h2>Lojas cadastradas</h2>
+    <div id="listaLojas"></div>
+
+    <a href="index.html">Voltar ao painel</a>
+  </main>
+
+  <script>
+    const CHAVE = "goncalves_lojas";
+
+    function carregarLojas() {
+      return JSON.parse(localStorage.getItem(CHAVE) || "[]");
+    }
+
+    function mostrarLojas() {
+      const lista = document.getElementById("listaLojas");
+      const lojas = carregarLojas();
+
+      lista.innerHTML = "";
+
+      lojas.forEach((loja, indice) => {
+        const item = document.createElement("div");
+        item.className = "loja-item";
+
+        const informacoes = document.createElement("div");
+        const nome = document.createElement("strong");
+        const responsavel = document.createElement("p");
+
+        nome.textContent = loja.nome;
+        responsavel.textContent =
+          "Responsável: " + (loja.responsavel || "Não informado");
+
+        informacoes.append(nome, responsavel);
+
+        const excluir = document.createElement("button");
+        excluir.textContent = "Excluir";
+        excluir.type = "button";
+
+        excluir.addEventListener("click", () => {
+          if (!confirm("Deseja excluir esta loja?")) return;
+
+          const atualizadas = carregarLojas();
+          atualizadas.splice(indice, 1);
+
+          localStorage.setItem(CHAVE, JSON.stringify(atualizadas));
+          mostrarLojas();
+        });
+
+        item.append(informacoes, excluir);
+        lista.appendChild(item);
+      });
+    }
+
+    document.getElementById("formLoja").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      const nome = document.getElementById("nomeLoja").value.trim();
+      const responsavel = document.getElementById("responsavel").value.trim();
+
+      if (!nome) return;
+
+      const lojas = carregarLojas();
+
+      lojas.push({
+        id: Date.now(),
+        nome,
+        responsavel
+      });
+
+      localStorage.setItem(CHAVE, JSON.stringify(lojas));
+
+      evento.target.reset();
+      mostrarLojas();
+      alert("Loja cadastrada com sucesso!");
+    });
+
+    mostrarLojas();
+  </script>
+
+</body>
+</html>
