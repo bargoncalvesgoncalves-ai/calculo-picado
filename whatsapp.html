@@ -7,131 +7,181 @@
   <title>WhatsApp - Gonçalves Controle</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <header class="topo">
-    <h1>Gonçalves Controle</h1>
-    <p>Conexão do WhatsApp</p>
-  </header>
+<header class="topo">
+  <h1>Gonçalves Controle</h1>
+  <p>WhatsApp central - Todas as lojas</p>
+</header>
 
-  <main class="container">
-    <h2>WhatsApp central</h2>
+<main class="container">
 
-    <div class="loja-item">
-      <div>
-        <strong>Conexão do WhatsApp</strong>
-        <p id="status">Aguardando conexão com o servidor</p>
-      </div>
-      <span id="indicador">Desconectado</span>
+  <h2>Conectar WhatsApp central</h2>
+
+  <div class="loja-item">
+    <div>
+      <strong>Status da conexão</strong>
+      <p id="status">Aguardando conexão</p>
     </div>
+    <span id="indicador">Desconectado</span>
+  </div>
 
-    <button type="button" id="btnConectar">
-      Preparar conexão
-    </button>
+  <label for="apiSecret">Senha API_SECRET da Render</label>
 
-    <div id="areaQr" style="margin-top: 20px;">
-      <p>
-        O QR Code verdadeiro aparecerá aqui quando o servidor
-        de integração do WhatsApp estiver instalado e conectado.
-      </p>
-    </div>
+  <input
+    type="password"
+    id="apiSecret"
+    placeholder="Digite sua senha"
+    autocomplete="off"
+  >
 
-    <h2>Grupos das lojas</h2>
+  <button type="button" id="btnConectar">
+    Conectar WhatsApp
+  </button>
 
-    <form id="formGrupo">
-      <label for="loja">Selecione a loja</label>
-      <select id="loja" required>
-        <option value="">Selecione uma loja</option>
-      </select>
+  <div id="areaQr" style="margin-top:20px;text-align:center;">
+    <p>O QR Code aparecerá aqui.</p>
+  </div>
 
-      <label for="nomeGrupo">Nome do grupo no WhatsApp</label>
-      <input
-        id="nomeGrupo"
-        type="text"
-        placeholder="Ex: Retiradas Loja Centro"
-        required
-      >
+  <hr>
 
-      <label for="idGrupo">Identificador do grupo</label>
-      <input
-        id="idGrupo"
-        type="text"
-        placeholder="Será preenchido pela integração"
-      >
+  <h2>Grupos das lojas</h2>
 
-      <button type="submit">Salvar grupo</button>
-    </form>
+  <form id="formGrupo">
 
-    <h2>Grupos cadastrados</h2>
-    <div id="listaGrupos"></div>
+    <label for="loja">Selecione a loja</label>
 
-    <a href="index.html">Voltar ao painel</a>
-  </main>
+    <select id="loja" required>
+      <option value="">Selecione uma loja</option>
+    </select>
 
-  <script>
-    const CHAVE_GRUPOS = "goncalves_grupos";
+    <label for="nomeGrupo">Nome do grupo</label>
 
-    function ler(chave) {
-      return JSON.parse(localStorage.getItem(chave) || "[]");
-    }
+    <input
+      id="nomeGrupo"
+      type="text"
+      placeholder="Ex: Retiradas Loja Centro"
+      required
+    >
 
-    function carregarLojas() {
-      const seletor = document.getElementById("loja");
+    <label for="idGrupo">Identificador do grupo</label>
 
-      ler("goncalves_lojas").forEach(loja => {
-        const opcao = document.createElement("option");
-        opcao.value = loja.id;
-        opcao.textContent = loja.nome;
-        seletor.appendChild(opcao);
+    <input
+      id="idGrupo"
+      type="text"
+      placeholder="ID será preenchido pela integração"
+    >
+
+    <button type="submit">Cadastrar grupo</button>
+
+  </form>
+
+  <h2>Grupos cadastrados</h2>
+
+  <div id="listaGrupos"></div>
+
+  <br>
+
+  <a href="index.html">Voltar ao painel</a>
+
+</main>
+
+<script>
+  const SERVIDOR = "https://goncalves-whatsapp.onrender.com";
+
+  const CHAVE_GRUPOS = "goncalves_grupos";
+
+  let consultaQR = null;
+
+  function ler(chave) {
+    return JSON.parse(localStorage.getItem(chave) || "[]");
+  }
+
+  // Carrega as lojas
+  function carregarLojas() {
+    const seletor = document.getElementById("loja");
+
+    seletor.innerHTML =
+      '<option value="">Selecione uma loja</option>';
+
+    ler("goncalves_lojas").forEach(loja => {
+      const opcao = document.createElement("option");
+
+      opcao.value = loja.id;
+      opcao.textContent = loja.nome;
+
+      seletor.appendChild(opcao);
+    });
+  }
+
+  // Mostra os grupos
+  function mostrarGrupos() {
+    const lista = document.getElementById("listaGrupos");
+    const grupos = ler(CHAVE_GRUPOS);
+
+    lista.innerHTML = "";
+
+    grupos.forEach((grupo, indice) => {
+      const item = document.createElement("div");
+      item.className = "loja-item";
+
+      const informacoes = document.createElement("div");
+      const nome = document.createElement("strong");
+      const detalhes = document.createElement("p");
+
+      nome.textContent = grupo.lojaNome;
+
+      detalhes.textContent =
+        grupo.nomeGrupo + " | " +
+        (grupo.idGrupo || "ID aguardando integração");
+
+      informacoes.append(nome, detalhes);
+
+      const excluir = document.createElement("button");
+
+      excluir.type = "button";
+      excluir.textContent = "Excluir";
+
+      excluir.addEventListener("click", () => {
+        if (!confirm("Deseja excluir este grupo?")) return;
+
+        const atualizados = ler(CHAVE_GRUPOS);
+
+        atualizados.splice(indice, 1);
+
+        localStorage.setItem(
+          CHAVE_GRUPOS,
+          JSON.stringify(atualizados)
+        );
+
+        mostrarGrupos();
       });
-    }
 
-    function mostrarGrupos() {
-      const lista = document.getElementById("listaGrupos");
-      const grupos = ler(CHAVE_GRUPOS);
+      item.append(informacoes, excluir);
 
-      lista.innerHTML = "";
+      lista.appendChild(item);
+    });
+  }
 
-      grupos.forEach((grupo, indice) => {
-        const item = document.createElement("div");
-        item.className = "loja-item";
-
-        const informacoes = document.createElement("div");
-        const nome = document.createElement("strong");
-        const detalhes = document.createElement("p");
-
-        nome.textContent = grupo.lojaNome;
-        detalhes.textContent =
-          grupo.nomeGrupo + " | " + (grupo.idGrupo || "ID aguardando integração");
-
-        informacoes.append(nome, detalhes);
-
-        const excluir = document.createElement("button");
-        excluir.type = "button";
-        excluir.textContent = "Excluir";
-
-        excluir.addEventListener("click", () => {
-          if (!confirm("Deseja excluir este grupo?")) return;
-
-          const atualizados = ler(CHAVE_GRUPOS);
-          atualizados.splice(indice, 1);
-          localStorage.setItem(CHAVE_GRUPOS, JSON.stringify(atualizados));
-          mostrarGrupos();
-        });
-
-        item.append(informacoes, excluir);
-        lista.appendChild(item);
-      });
-    }
-
-    document.getElementById("formGrupo").addEventListener("submit", evento => {
+  // Cadastro de grupos
+  document.getElementById("formGrupo").addEventListener(
+    "submit",
+    evento => {
       evento.preventDefault();
 
-      const lojaId = Number(document.getElementById("loja").value);
-      const nomeGrupo = document.getElementById("nomeGrupo").value.trim();
-      const idGrupo = document.getElementById("idGrupo").value.trim();
+      const lojaId =
+        Number(document.getElementById("loja").value);
 
-      const loja = ler("goncalves_lojas").find(item => item.id === lojaId);
+      const nomeGrupo =
+        document.getElementById("nomeGrupo").value.trim();
+
+      const idGrupo =
+        document.getElementById("idGrupo").value.trim();
+
+      const loja = ler("goncalves_lojas").find(
+        item => Number(item.id) === lojaId
+      );
 
       if (!loja || !nomeGrupo) {
         alert("Selecione uma loja e informe o grupo.");
@@ -148,27 +198,148 @@
         idGrupo
       });
 
-      localStorage.setItem(CHAVE_GRUPOS, JSON.stringify(grupos));
+      localStorage.setItem(
+        CHAVE_GRUPOS,
+        JSON.stringify(grupos)
+      );
 
       evento.target.reset();
-      mostrarGrupos();
-      alert("Grupo cadastrado!");
-    });
 
-    document.getElementById("btnConectar").addEventListener("click", () => {
+      mostrarGrupos();
+
+      alert("Grupo cadastrado!");
+    }
+  );
+
+  // Consulta o QR Code verdadeiro
+  async function consultarWhatsApp(senha) {
+    const status = document.getElementById("status");
+    const indicador = document.getElementById("indicador");
+    const areaQR = document.getElementById("areaQr");
+
+    try {
+      const resposta = await fetch(
+        `${SERVIDOR}/api/status`,
+        {
+          headers: {
+            Authorization: `Bearer ${senha}`
+          }
+        }
+      );
+
+      if (resposta.status === 401) {
+        pararConsulta();
+
+        status.textContent = "Senha incorreta.";
+        indicador.textContent = "Erro";
+
+        areaQR.textContent =
+          "Confira a API_SECRET cadastrada na Render.";
+
+        return;
+      }
+
+      if (!resposta.ok) {
+        throw new Error("Erro ao consultar servidor.");
+      }
+
+      const dados = await resposta.json();
+
+      if (dados.status === "conectado") {
+        pararConsulta();
+
+        status.textContent =
+          "WhatsApp conectado com sucesso!";
+
+        indicador.textContent = "Conectado";
+
+        areaQR.textContent =
+          "Seu WhatsApp já está conectado.";
+
+        return;
+      }
+
+      if (dados.qrCode) {
+        status.textContent =
+          "Escaneie o QR Code com seu celular.";
+
+        indicador.textContent =
+          "Aguardando leitura";
+
+        areaQR.innerHTML = "";
+
+        const imagem = document.createElement("img");
+
+        imagem.src = dados.qrCode;
+        imagem.alt = "QR Code do WhatsApp";
+
+        imagem.style.width = "280px";
+        imagem.style.maxWidth = "100%";
+
+        areaQR.appendChild(imagem);
+
+      } else {
+        status.textContent =
+          "Aguardando geração do QR Code...";
+
+        indicador.textContent = dados.status;
+
+        areaQR.textContent =
+          "O servidor está aguardando o QR Code.";
+      }
+
+    } catch (erro) {
+      status.textContent =
+        "Erro ao consultar o servidor.";
+
+      indicador.textContent =
+        "Falha na conexão";
+
+      areaQR.textContent =
+        "Confira se a Render está funcionando e tente novamente.";
+
+      console.error(erro);
+    }
+  }
+
+  function pararConsulta() {
+    if (consultaQR) {
+      clearInterval(consultaQR);
+      consultaQR = null;
+    }
+  }
+
+  // Botão conectar
+  document.getElementById("btnConectar").addEventListener(
+    "click",
+    async () => {
+      const senha =
+        document.getElementById("apiSecret").value.trim();
+
+      if (!senha) {
+        alert("Digite sua API_SECRET da Render.");
+        return;
+      }
+
+      pararConsulta();
+
       document.getElementById("status").textContent =
-        "Aguardando instalação do servidor de WhatsApp.";
+        "Conectando ao servidor...";
 
       document.getElementById("indicador").textContent =
-        "Não conectado";
+        "Conectando";
 
-      document.getElementById("areaQr").textContent =
-        "Ainda não é possível gerar o QR Code. Primeiro precisamos instalar o serviço de integração no servidor.";
-    });
+      await consultarWhatsApp(senha);
 
-    carregarLojas();
-    mostrarGrupos();
-  </script>
+      consultaQR = setInterval(() => {
+        consultarWhatsApp(senha);
+      }, 3000);
+    }
+  );
+
+  carregarLojas();
+  mostrarGrupos();
+</script>
 
 </body>
 </html>
