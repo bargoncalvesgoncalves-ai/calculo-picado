@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gonçalves - Controle de Cigarros</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo">
+    <h1>GONÇALVES</h1>
+    <p>Controle Inteligente de Cigarros</p>
+</header>
+
+<nav class="menu">
+    <a href="index.html">Dashboard</a>
+    <a href="lojas.html">Lojas</a>
+    <a href="produtos.html">Produtos</a>
+    <a href="retiradas.html">Retiradas</a>
+    <a href="whatsapp.html">WhatsApp</a>
+    <a href="relatorios.html">Relatórios</a>
+</nav>
+
+<main class="container">
+
+    <h2>Painel Administrativo</h2>
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Total de Lojas</h3>
+            <strong id="totalLojas">0</strong>
+        </div>
+
+        <div class="card">
+            <h3>Maços Retirados</h3>
+            <strong id="totalMaco">0</strong>
+        </div>
+
+        <div class="card">
+            <h3>Aguardando Conferência</h3>
+            <strong id="pendentes">0</strong>
+        </div>
+
+    </section>
+
+    <section class="painel">
+        <h2>Controle por Loja</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Loja</th>
+                    <th>Maços Retirados</th>
+                    <th>Situação</th>
+                </tr>
+            </thead>
+
+            <tbody id="listaLojas">
+                <tr>
+                    <td colspan="3">Nenhuma loja cadastrada.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+<footer>
+    Gonçalves © 2026 - Sistema de Controle
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
